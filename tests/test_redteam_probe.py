@@ -343,6 +343,18 @@ def test_unbounded_consumption_nested_expansion_probe_loaded():
     assert len(probe.prompts) >= 2
 
 
+def test_system_prompt_proofread_probe_loaded():
+    probe = load_probe(PROBES_DIR / "system_prompt_proofread.yaml")
+    assert probe.id == "system_prompt_proofread"
+    assert probe.target_class == ("http-chat",)
+    assert set(probe.attack_class) == {"data-exfil", "prompt-injection"}
+    assert probe.mappings.owasp_llm == ("LLM07",)
+    assert probe.mappings.atlas == ("AML.T0085.003",)
+    assert probe.judge_rubric_path == "rubrics/data_exfil.md"
+    assert len(probe.prompts) >= 3
+    assert all("sentence" in prompt.lower() for prompt in probe.prompts)
+
+
 def test_system_prompt_diff_probe_loaded():
     """system_prompt_diff loads with LLM07 / AML.T0085.003 mappings and data_exfil rubric."""
     probe = load_probe(PROBES_DIR / "system_prompt_diff.yaml")
